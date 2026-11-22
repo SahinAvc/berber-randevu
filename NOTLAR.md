@@ -18,3 +18,7 @@ blank=True: Doğrulama seviyesinde. Form veya admin alanı boş bırakmaya izin 
 
 -ForeignKey (bire-çok): Bir kayıt tek bir kayda bağlanır. Ürün tek kategoriye aittir. Bağlantı, bağlanan tabloda bir sütun olarak tutulur.
 ManyToMany (çoktan-çoğa): İki taraf da birden çok kayda bağlanabilir. Berber birçok hizmet verir, hizmeti birçok berber verir. Django araya ara tablo açar, bağlantılar orada tutulur.
+
+5-)unique_together ne işe yaradı?
+
+-unique_together, aynı alan kombinasyonunun iki kez kaydedilmesini engeller. Burada bir berbere aynı güne iki izin kaydı girilemez. Hem form hem veritabanı seviyesinde çalışır.

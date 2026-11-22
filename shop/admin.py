@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import SiteSettings, Service, Barber, WorkingHours
+from .models import SiteSettings, Service, Barber, WorkingHours, DayOff
 
 
 class WorkingHoursInline(admin.TabularInline):
@@ -7,11 +7,15 @@ class WorkingHoursInline(admin.TabularInline):
     extra = 7
 
 
+class DayOffInline(admin.TabularInline):
+    model = DayOff
+    extra = 1
+
+
 @admin.register(Barber)
 class BarberAdmin(admin.ModelAdmin):
-    inlines = [WorkingHoursInline]
+    inlines = [WorkingHoursInline, DayOffInline]
 
 
 admin.site.register(SiteSettings)
 admin.site.register(Service)
-admin.site.register(WorkingHours)

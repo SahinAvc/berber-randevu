@@ -66,6 +66,20 @@ class WorkingHours(models.Model):
 
     def __str__(self):
         return f"{self.barber} - {self.get_weekday_display()} {self.start_time:%H:%M}-{self.end_time:%H:%M}"
+
+class DayOff(models.Model):
+    barber = models.ForeignKey(Barber, on_delete=models.CASCADE, related_name="days_off", verbose_name="Berber")
+    date = models.DateField("Tarih")
+    reason = models.CharField("Sebep", max_length=200, blank=True)
+
+    class Meta:
+        verbose_name = "İzin Günü"
+        verbose_name_plural = "İzin Günleri"
+        unique_together = ("barber", "date")
+        ordering = ["date"]
+
+    def __str__(self):
+        return f"{self.barber}- {self.date:%d.%m.%Y}"         
         
 
 
