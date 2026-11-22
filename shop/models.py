@@ -41,4 +41,37 @@ class Barber(models.Model):
         verbose_name_plural = "Berberler"
 
     def __str__(self):
-        return self.name        
+        return self.name  
+
+class WorkingHours(models.Model):
+    class Weekday(models.IntegerChoices):
+        MONDAY = 0, "Pazartesi"
+        TUESDAY = 1, "Salı"
+        WEDNESDAY = 2, "Çarşamba"
+        THURSDAY = 3, "Perşembe"
+        FRIDAY = 4, "Cuma"
+        SATURDAY = 5, "Cumartesi"
+        SUNDAY = 6, "Pazar"
+
+    barber = models.ForeignKey(Barber, on_delete=models.CASCADE, related_name="working_hours", verbose_name="Berber")
+    weekday = models.PositiveSmallIntegerField("Gün", choices= Weekday.choices)
+    start_time = models.TimeField("Açılış")
+    end_time = models.TimeField("Kapanış")
+
+    class Meta:
+        verbose_name = "Çalışma Saati"
+        verbose_name_plural = "Çalışma saatleri"
+        unique_together = ("barber", "weekday")
+        ordering = ["barber", "weekday"]
+
+    def __str__(self):
+        return f"{self.barber} - {self.get_weekday_display()} {self.start_time:%H:%M}-{self.end_time:%H:%M}"
+        
+
+
+
+
+
+
+
+
