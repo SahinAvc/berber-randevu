@@ -1,3 +1,40 @@
 from django.db import models
+from shop.models import Barber , Service
+from django.core.validators import RegexValidator
+from datetime import timedelta
 
-# Create your models here.
+phone_validator = RegexValidator(
+    regex=r"^05\d{9}$",
+    message="Telefon 11 haneli olmalı ve 05 ile başlamalı. Örnek: 05551234567",
+)
+
+
+class Appointment(models.Model):
+    class Status(models.TextChoices):
+        PENDING = "pending", "beklemede"
+        CONFIRMED = "confirmed", "Onaylandı" 
+        CANCELLED = "cancelled", "İptal"
+        COMPLETED = "completed", "Tamamlandı"
+
+    barber = models.ForeignKey(Barber, on_delete=models.PROTECT, related_name="appointments",verbose_name="Berber")  
+    service = models.ForeignKey(Service, on_delete=models.PROTECT, related_name="appointments", verbose_name="Hizmet")
+    customer_name = models.CharField("Müşteri adı", max_length=100)
+    customer_phone = models.CharField("Telefon", max_length=11, validators=[phone_validator])
+    start = models.DateTimeField("Başlangıç")
+    end = models.DateTimeField("Bitiş", blank=True)
+    status = models.CharField("Durum", max_length=10, choices=Status.choices, default=Status.PENDING)
+    created_at = models.DateTimeField("Oluşturulma", auto_now_add=True)
+
+    class Meta:
+        verbose_name = "Randevu"
+        verbose_name_plural = "Randevular"
+        ordering = ["start"]
+
+    def save(self,*args,**kwargs):
+        if self.start and self.service_id:
+            self.end = self.start + timedelta(minutes=self.service.duration_minutes)
+        super().save(*args,**kwargs)
+
+    def __str__(self):
+        return f"{self.customer_name} - {self.barber} - {self.start:%d.%m.%Y %H:%M}"
+
