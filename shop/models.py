@@ -1,4 +1,5 @@
 from django.db import models
+from django.conf import settings
 
 class SiteSettings(models.Model):
     shop_name = models.CharField("Dükkanın Adı", max_length=100)
@@ -34,6 +35,14 @@ class Barber(models.Model):
     name = models.CharField("Ad Soyad", max_length=100)
     photo = models.ImageField("Fotoğraf", upload_to="barbers/", blank=True)
     services = models.ManyToManyField(Service, verbose_name="Verdiği hizmetler", blank=True, related_name="barbers")
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="barber_profile",
+        verbose_name="Giriş Hesabı",
+    )
     is_active = models.BooleanField("Aktif", default=True)
 
     class Meta:
