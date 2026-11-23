@@ -38,7 +38,11 @@
         {% if available %}
             <ul>
                 {% for slot in available %}
-                    <li>{{ slot|time:"H:i" }}</li>
+                    <li>
+                        <a href="{% url 'book' %}?barber={{ selected_barber.id }}&service={{ selected_service.id }}&start={{ slot|date:'Y-m-d\TH:i' }}">
+                            {{ slot|time:"H:i" }}
+                        </a>
+                    </li>   
                 {% endfor %}
             </ul>
         {% else %}

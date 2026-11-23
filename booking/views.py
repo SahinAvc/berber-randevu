@@ -1,14 +1,19 @@
-from datetime import date
+from datetime import date, datetime
 
-from django.shortcuts import get_object_or_404, render
+from django.db import transaction
+from django.http import Http404
+from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
 from shop.models import Barber, Service
+from .forms import BookingForm
+from .models import Appointment
 from .services import get_available_slots
+
 
 def slots(request):
     barbers = Barber.objects.filter(is_active=True)
-    services = Service.objects.filter(is_active= True)
+    services = Service.objects.filter(is_active=True)
     available = []
     selected_barber = selected_service = selected_day = None
 
@@ -18,17 +23,18 @@ def slots(request):
 
     if barber_id and service_id and day_str:
         selected_barber = get_object_or_404(Barber, id=barber_id, is_active=True)
-        selected_service = get_object_or_404(Service, id= service_id, is_active=True)
+        selected_service = get_object_or_404(Service, id=service_id, is_active=True)
 
         try:
             selected_day = date.fromisoformat(day_str)
         except ValueError:
             selected_day = None
+
         if selected_day and selected_day >= timezone.localdate():
             available = [
-                timezone.localtime(s) for s in
-                get_available_slots(selected_barber,selected_service,selected_day)        
-            ]        
+                timezone.localtime(s)
+                for s in get_available_slots(selected_barber, selected_service, selected_day)
+            ]
 
     context = {
         "barbers": barbers,
@@ -39,3 +45,54 @@ def slots(request):
         "selected_day": selected_day,
     }
     return render(request, "booking/slots.html", context)
+
+
+def book(request):
+    data = request.POST if request.method == "POST" else request.GET
+    try:
+        barber = get_object_or_404(Barber, id=data.get("barber"), is_active=True)
+        service = get_object_or_404(Service, id=data.get("service"), is_active=True)
+        start = timezone.make_aware(datetime.fromisoformat(data.get("start", "")))
+    except (ValueError, TypeError):
+        raise Http404
+
+    form = BookingForm(request.POST or None)
+
+    if request.method == "POST" and form.is_valid():
+        with transaction.atomic():
+            Barber.objects.select_for_update().get(id=barber.id)
+            free = get_available_slots(barber, service, timezone.localtime(start).date())
+            if start in free:
+                appointment = Appointment.objects.create(
+                    barber=barber,
+                    service=service,
+                    customer_name=form.cleaned_data["customer_name"],
+                    customer_phone=form.cleaned_data["customer_phone"],
+                    start=start,
+                )
+                return redirect("manage", token=appointment.token)
+            form.add_error(None, "Bu saat az önce doldu, lütfen başka bir saat seçin.")
+
+    context = {"form": form, "barber": barber, "service": service, "start": start}
+    return render(request, "booking/book.html", context)
+
+
+def done(request):
+    return render(request, "booking/done.html")
+
+
+def manage(request, token):
+    appointment = get_object_or_404(Appointment, token=token)
+    can_cancel = (
+        appointment.status in (Appointment.Status.PENDING, Appointment.Status.CONFIRMED)
+        and appointment.start > timezone.now()
+    )
+    if request.method == "POST" and can_cancel:
+        appointment.status = Appointment.Status.CANCELLED
+        appointment.save()
+        return redirect("manage", token=token)
+    return render(
+        request,
+        "booking/manage.html",
+        {"appointment": appointment, "can_cancel": can_cancel},
+    )

@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Randevum</title>
+</head>
+<body>
+    <h1>Randevunuz</h1>
+    <p>{{ appointment.service.name }} - {{ appointment.barber.name }}</p>
+    <p>{{ appointment.start|date:"d.m.Y" }} saat {{ appointment.start|time:"H:i" }}</p>
+    <p>Durum: {{ appointment.get_status_display }}</p>
+
+    {% if can_cancel %}
+        <form method="post">
+            {% csrf_token %}
+            <button type="submit">Randevuyu iptal et</button>
+        </form>
+    {% endif %}
+
+    <p>Bu sayfanın adresini kaydedin, randevunuzu buradan iptal edebilirsiniz.</p>
+    <a href="{% url 'home' %}">Ana sayfa</a>
+</body>
+</html>

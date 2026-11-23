@@ -2,6 +2,7 @@ from django.db import models
 from shop.models import Barber , Service
 from django.core.validators import RegexValidator
 from datetime import timedelta
+import uuid
 
 phone_validator = RegexValidator(
     regex=r"^05\d{9}$",
@@ -24,6 +25,7 @@ class Appointment(models.Model):
     end = models.DateTimeField("Bitiş", blank=True)
     status = models.CharField("Durum", max_length=10, choices=Status.choices, default=Status.PENDING)
     created_at = models.DateTimeField("Oluşturulma", auto_now_add=True)
+    token = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
 
     class Meta:
         verbose_name = "Randevu"
