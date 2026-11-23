@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Randevu Al</title>
+</head>
+<body>
+    <h1>Randevu Al</h1>
+
+    <form method="get">
+        <label>Hizmet:
+            <select name="service" required>
+                {% for s in services %}
+                    <option value="{{ s.id }}" {% if selected_service.id == s.id %}selected{% endif %}>
+                        {{ s.name }} ({{ s.duration_minutes }} dk)
+                    </option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>Berber:
+            <select name="barber" required>
+                {% for b in barbers %}
+                    <option value="{{ b.id }}" {% if selected_barber.id == b.id %}selected{% endif %}>
+                        {{ b.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>Gün:
+            <input type="date" name="day" required value="{{ selected_day|date:'Y-m-d' }}">
+        </label>
+        <button type="submit">Boş saatleri göster</button>
+    </form>
+
+    {% if selected_day %}
+        <h2>{{ selected_day|date:"d.m.Y" }} için boş saatler</h2>
+        {% if available %}
+            <ul>
+                {% for slot in available %}
+                    <li>{{ slot|time:"H:i" }}</li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>Bu gün için boş saat yok.</p>
+        {% endif %}
+    {% endif %}
+</body>
+</html>

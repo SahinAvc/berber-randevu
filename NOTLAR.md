@@ -22,3 +22,9 @@ ManyToMany (çoktan-çoğa): İki taraf da birden çok kayda bağlanabilir. Berb
 5-)unique_together ne işe yaradı?
 
 -unique_together, aynı alan kombinasyonunun iki kez kaydedilmesini engeller. Burada bir berbere aynı güne iki izin kaydı girilemez. Hem form hem veritabanı seviyesinde çalışır.
+
+6-)Neden request.GET verisini doğrudan kullanmayıp get_object_or_404 ve try/except ile kontrol ediyoruz?
+
+-Neden doğrulama? Adres çubuğundaki ?barber=9999&day=abc gibi veriyi kullanıcı değiştirebilir. Gelen veriye asla güvenmeyiz.
+get_object_or_404: Kayıt yoksa (ya da pasifse) sunucu hatası (500) yerine "bulunamadı" (404) döner.
+try/except: Hata çıkabilecek kodu dener, hata çıkarsa program çökmek yerine except bloğundaki planı uygular. Burada bozuk tarih yazısı ValueError verir, biz yakalayıp "tarih seçilmedi" sayıyoruz.
