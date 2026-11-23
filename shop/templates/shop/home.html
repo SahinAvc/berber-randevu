@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ settings.shop_name }}</title>
+</head>
+<body>
+    <h1>{{ settings.shop_name }}</h1>
+    <p>{{ settings.address }}</p>
+    <p>Tel: {{ settings.phone }}</p>
+
+    <h2>Hizmetler</h2>
+    <ul>
+        {% for service in services %}
+            <li>{{ service.name }} - {{ service.duration_minutes }} dk - {{ service.price }} TL</li>
+        {% empty %}
+            <li>Henüz hizmet eklenmedi.</li>
+        {% endfor %}
+    </ul>
+
+    <h2>Berberlerimiz</h2>
+    <ul>
+        {% for barber in barbers %}
+            <li>{{ barber.name }}</li>
+        {% endfor %}
+    </ul>
+</body>
+</html>
