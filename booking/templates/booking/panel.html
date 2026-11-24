@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Berber Paneli</title>
+</head>
+<body>
+    <h1>Merhaba {{ barber.name }}</h1>
+    <form method="post" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <button type="submit">Çıkış</button>
+    </form>
+
+    <h2>Yaklaşan randevular</h2>
+    {% for a in appointments %}
+        <div>
+            <strong>{{ a.start|date:"d.m.Y H:i" }}</strong>
+            - {{ a.customer_name }} ({{ a.customer_phone }})
+            - {{ a.service.name }}
+            - {{ a.get_status_display }}
+
+            {% if a.status == "pending" %}
+                <form method="post" action="{% url 'panel_action' a.pk 'confirm' %}" style="display:inline">
+                    {% csrf_token %}<button type="submit">Onayla</button>
+                </form>
+                <form method="post" action="{% url 'panel_action' a.pk 'reject' %}" style="display:inline">
+                    {% csrf_token %}<button type="submit">Reddet</button>
+                </form>
+            {% elif a.status == "confirmed" %}
+                <form method="post" action="{% url 'panel_action' a.pk 'complete' %}" style="display:inline">
+                    {% csrf_token %}<button type="submit">Tamamlandı</button>
+                </form>
+            {% endif %}
+        </div>
+    {% empty %}
+        <p>Yaklaşan randevu yok.</p>
+    {% endfor %}
+</body>
+</html>

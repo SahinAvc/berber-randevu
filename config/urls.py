@@ -23,6 +23,7 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path("", include("shop.urls")),
     path("", include("booking.urls")),
+    path("", include("accounts.urls")),
 ]
 
 if settings.DEBUG:

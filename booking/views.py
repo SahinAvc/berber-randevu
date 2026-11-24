@@ -10,6 +10,9 @@ from .forms import BookingForm
 from .models import Appointment
 from .services import get_available_slots
 
+from django.contrib.auth.decorators import login_required
+from django.contrib import messages
+
 
 def slots(request):
     barbers = Barber.objects.filter(is_active=True)
@@ -96,3 +99,41 @@ def manage(request, token):
         "booking/manage.html",
         {"appointment": appointment, "can_cancel": can_cancel},
     )
+
+def get_barber_or_404(user):
+    barber = getattr(user, "barber_profile", None)
+    if barber is None:
+        raise Http404
+    return barber
+
+
+@login_required
+def panel(request):
+    barber = get_barber_or_404(request.user)
+    appointments = (
+        Appointment.objects.filter(barber=barber, start__gte=timezone.now())
+        .exclude(status=Appointment.Status.CANCELLED)
+        .select_related("service")
+    )
+    return render(request, "booking/panel.html", {"barber": barber, "appointments": appointments})
+
+
+@login_required
+def panel_action(request, pk, action):
+    if request.method != "POST":
+        raise Http404
+    barber = get_barber_or_404(request.user)
+    appointment = get_object_or_404(Appointment, pk=pk, barber=barber)
+
+    transitions = {
+        "confirm": (Appointment.Status.PENDING, Appointment.Status.CONFIRMED),
+        "reject": (Appointment.Status.PENDING, Appointment.Status.CANCELLED),
+        "complete": (Appointment.Status.CONFIRMED, Appointment.Status.COMPLETED),
+    }
+    if action not in transitions:
+        raise Http404
+    required, new_status = transitions[action]
+    if appointment.status == required:
+        appointment.status = new_status
+        appointment.save()
+    return redirect("panel")
