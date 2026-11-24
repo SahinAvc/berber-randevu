@@ -13,6 +13,8 @@ from .services import get_available_slots
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 
+from functools import wraps
+
 
 def slots(request):
     barbers = Barber.objects.filter(is_active=True)
@@ -99,6 +101,61 @@ def manage(request, token):
         "booking/manage.html",
         {"appointment": appointment, "can_cancel": can_cancel},
     )
+
+def owner_required(view):
+    @wraps(view)
+    @login_required
+    def wrapper(request, *args, **kwargs):
+        if request.user.role != "owner":
+            raise Http404
+        return view(request, *args, **kwargs)
+    return wrapper
+
+@owner_required
+def owner_panel(request):
+    appointments = Appointment.objects.select_related("barber", "service").exclude(
+        status=Appointment.Status.CANCELLED
+    )
+
+    barber_id = request.GET.get("barber")
+    day_str = request.GET.get("day")
+
+    if barber_id and barber_id.isdigit():
+        appointments = appointments.filter(barber_id=int(barber_id))
+    if day_str:
+        try:
+            appointments = appointments.filter(start__date=date.fromisoformat(day_str))
+        except ValueError:
+            pass
+    else:
+        appointments = appointments.filter(start__gte=timezone.now())
+
+    context = {
+        "appointments": appointments,
+        "barbers": Barber.objects.all(),
+        "selected_barber": barber_id,
+        "selected_day": day_str or "",
+    }
+    return render(request, "booking/owner_panel.html", context)
+
+
+@owner_required
+def owner_action(request, pk, action):
+    if request.method != "POST":
+        raise Http404
+    appointment = get_object_or_404(Appointment, pk=pk)
+    transitions = {
+        "confirm": (Appointment.Status.PENDING, Appointment.Status.CONFIRMED),
+        "reject": (Appointment.Status.PENDING, Appointment.Status.CANCELLED),
+        "complete": (Appointment.Status.CONFIRMED, Appointment.Status.COMPLETED),
+    }
+    if action not in transitions:
+        raise Http404
+    required, new_status = transitions[action]
+    if appointment.status == required:
+        appointment.status = new_status
+        appointment.save()
+    return redirect("owner_panel")
 
 def get_barber_or_404(user):
     barber = getattr(user, "barber_profile", None)

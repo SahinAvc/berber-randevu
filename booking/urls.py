@@ -8,4 +8,6 @@ urlpatterns = [
     path("randevu/<uuid:token>/", views.manage, name="manage"),
     path("panel/", views.panel, name="panel"),
     path("panel/<int:pk>/<str:action>/", views.panel_action, name="panel_action"),
+        path("sahip/", views.owner_panel, name="owner_panel"),
+    path("sahip/<int:pk>/<str:action>/", views.owner_action, name="owner_action"),
 ]

@@ -16,6 +16,8 @@ def register(request):
 
 @login_required
 def after_login(request):
+    if request.user.role == "owner":
+        return redirect("owner_panel")
     if hasattr(request.user, "barber_profile"):
         return redirect("panel")
     return redirect("home")
