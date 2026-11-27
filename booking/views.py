@@ -1,4 +1,5 @@
 from datetime import date, datetime
+from .notifications import notify_new_appointment, notify_status_change
 
 from django.db import transaction
 from django.http import Http404
@@ -61,7 +62,14 @@ def book(request):
     except (ValueError, TypeError):
         raise Http404
 
-    form = BookingForm(request.POST or None)
+    initial = {}
+    if request.user.is_authenticated:
+        initial = {
+            "customer_name": request.user.get_full_name() or request.user.username,
+            "customer_phone": request.user.phone,
+            "customer_email": request.user.email,
+        }
+    form = BookingForm(request.POST or None, initial=initial)
 
     if request.method == "POST" and form.is_valid():
         with transaction.atomic():
@@ -69,12 +77,15 @@ def book(request):
             free = get_available_slots(barber, service, timezone.localtime(start).date())
             if start in free:
                 appointment = Appointment.objects.create(
+                    customer=request.user if request.user.is_authenticated else None,
                     barber=barber,
                     service=service,
                     customer_name=form.cleaned_data["customer_name"],
                     customer_phone=form.cleaned_data["customer_phone"],
+                    customer_email=form.cleaned_data["customer_email"],
                     start=start,
                 )
+                notify_new_appointment(appointment)
                 return redirect("manage", token=appointment.token)
             form.add_error(None, "Bu saat az önce doldu, lütfen başka bir saat seçin.")
 
@@ -194,6 +205,7 @@ def panel_action(request, pk, action):
     if appointment.status == required:
         appointment.status = new_status
         appointment.save()
+        notify_status_change(appointment)
     return redirect("panel")
 
 

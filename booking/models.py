@@ -32,6 +32,7 @@ class Appointment(models.Model):
     service = models.ForeignKey(Service, on_delete=models.PROTECT, related_name="appointments", verbose_name="Hizmet")
     customer_name = models.CharField("Müşteri adı", max_length=100)
     customer_phone = models.CharField("Telefon", max_length=11, validators=[phone_validator])
+    customer_email = models.EmailField("E-posta", blank=True)
     start = models.DateTimeField("Başlangıç")
     end = models.DateTimeField("Bitiş", blank=True)
     status = models.CharField("Durum", max_length=10, choices=Status.choices, default=Status.PENDING)

@@ -138,3 +138,7 @@ MEDIA_ROOT = BASE_DIR / "media"
 LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "after_login"
 LOGOUT_REDIRECT_URL = "home"
+
+
+DEFAULT_FROM_EMAIL = "Berber <noreply@ornek.com>"
+SITE_URL = "http://127.0.0.1:8000"
