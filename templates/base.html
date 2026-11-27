@@ -1,0 +1,75 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}{{ site.shop_name|default:"Berber" }}{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <style>
+        :root { --primary: {{ site.primary_color|default:"#c8a45c" }}; }
+    </style>
+</head>
+<body>
+    <header class="navbar">
+        <div class="container navbar__inner">
+            <a href="{% url 'home' %}" class="brand">
+                {% if site.logo %}<img src="{{ site.logo.url }}" alt="" class="brand__logo">{% endif %}
+                <span>{{ site.shop_name|default:"Berber" }}</span>
+            </a>
+            <button class="nav-toggle" id="navToggle" aria-label="Menü">☰</button>
+            <nav class="nav" id="nav">
+                <a href="{% url 'home' %}">Ana sayfa</a>
+                <a href="{% url 'home' %}#hizmetler">Hizmetler</a>
+                <a href="{% url 'slots' %}">Randevu al</a>
+                {% if user.is_authenticated %}
+                    {% if user.role == "owner" %}<a href="{% url 'owner_panel' %}">Sahip paneli</a>{% endif %}
+                    {% if user.barber_profile %}<a href="{% url 'panel' %}">Berber paneli</a>{% endif %}
+                    <form method="post" action="{% url 'logout' %}" class="nav__form">
+                        {% csrf_token %}<button type="submit" class="nav__link-btn">Çıkış</button>
+                    </form>
+                {% else %}
+                    <a href="{% url 'login' %}">Giriş</a>
+                    <a href="{% url 'register' %}" class="btn btn--small">Kayıt ol</a>
+                {% endif %}
+            </nav>
+        </div>
+    </header>
+
+    <main>{% block content %}{% endblock %}</main>
+
+    <footer class="footer">
+        <div class="container footer__grid">
+            <div>
+                <p class="footer__brand">{{ site.shop_name|default:"Dükkan Adı" }}</p>
+                <p class="muted">{{ site.tagline }}</p>
+            </div>
+            <div>
+                <h4>Hızlı erişim</h4>
+                <a href="{% url 'home' %}#hizmetler">Hizmetler</a>
+                <a href="{% url 'slots' %}">Randevu al</a>
+                <a href="{% url 'home' %}#geri-bildirim">Geri bildirim</a>
+            </div>
+            <div>
+                <h4>İletişim</h4>
+                <p class="muted">{{ site.address }}</p>
+                {% if site.email %}<a href="mailto:{{ site.email }}">{{ site.email }}</a>{% endif %}
+                {% if site.phone %}<a href="tel:{{ site.phone }}">{{ site.phone }}</a>{% endif %}
+            </div>
+            <div>
+                <h4>Bizi takip edin</h4>
+                {% if site.instagram %}<a href="{{ site.instagram }}" target="_blank" rel="noopener">Instagram</a>{% endif %}
+                {% if site.facebook %}<a href="{{ site.facebook }}" target="_blank" rel="noopener">Facebook</a>{% endif %}
+                {% if site.x_url %}<a href="{{ site.x_url }}" target="_blank" rel="noopener">X</a>{% endif %}
+                {% if site.telegram %}<a href="{{ site.telegram }}" target="_blank" rel="noopener">Telegram</a>{% endif %}
+            </div>
+        </div>
+        <p class="footer__copy">© {% now "Y" %} {{ site.shop_name }}. Tüm hakları saklıdır.</p>
+    </footer>
+
+    <script src="{% static 'js/main.js' %}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

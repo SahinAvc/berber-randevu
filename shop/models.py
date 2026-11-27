@@ -8,7 +8,21 @@ class SiteSettings(models.Model):
     about = models.TextField("Hakkımızda",blank=True)
     logo = models.ImageField("Logo", upload_to="logo/", blank=True)
     primary_color = models.CharField("Ana renk", max_length=7, default="#c8a45c")
-
+    tagline = models.CharField("Slogan", max_length=150, blank=True)
+    notice = models.CharField("Duyuru (örn. Pazar günleri tatiliz)", max_length=150, blank=True)
+    hero_title = models.CharField("Ana başlık", max_length=150, default="Tarzını burada bul.")
+    hero_text = models.TextField("Ana başlık altı yazı", blank=True)
+    about_label = models.CharField("Hakkımızda üst yazı", max_length=100, default="İşimizi tutkuyla yapıyoruz.")
+    about_title = models.CharField("Hakkımızda başlık", max_length=150, default="Konuksever, temiz ve konforlu")
+    about_text = models.TextField("Hakkımızda metin", blank=True)
+    about_image = models.ImageField("Hakkımızda fotoğrafı", upload_to="about/", blank=True)
+    years_experience = models.PositiveIntegerField("Deneyim yılı", default=0)
+    email = models.EmailField("E-posta", blank=True)
+    map_url = models.URLField("Harita bağlantısı", blank=True)
+    instagram = models.URLField("Instagram", blank=True)
+    facebook = models.URLField("Facebook", blank=True)
+    x_url = models.URLField("X (Twitter)", blank=True)
+    telegram = models.URLField("Telegram", blank=True)
     class Meta:
         verbose_name = "Site Ayarı"
         verbose_name_plural = "Site Ayarları"
@@ -91,7 +105,31 @@ class DayOff(models.Model):
         return f"{self.barber}- {self.date:%d.%m.%Y}"         
         
 
+class Testimonial(models.Model):
+    name = models.CharField("İsim", max_length=100)
+    text = models.TextField("Yorum")
+    is_active = models.BooleanField("Yayında", default=True)
 
+    class Meta:
+        verbose_name = "Müşteri yorumu"
+        verbose_name_plural = "Müşteri yorumları"
+
+    def __str__(self):
+        return self.name
+
+
+class Feedback(models.Model):
+    message = models.TextField("Mesaj")
+    created_at = models.DateTimeField("Tarih", auto_now_add=True)
+    is_read = models.BooleanField("Okundu", default=False)
+
+    class Meta:
+        verbose_name = "Geri bildirim"
+        verbose_name_plural = "Geri bildirimler"
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return self.message[:40]
 
 
 

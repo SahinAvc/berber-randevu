@@ -1,24 +1,26 @@
-<!DOCTYPE html>
-<html lang="tr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Randevum</title>
-</head>
-<body>
-    <h1>Randevunuz</h1>
-    <p>{{ appointment.service.name }} - {{ appointment.barber.name }}</p>
-    <p>{{ appointment.start|date:"d.m.Y" }} saat {{ appointment.start|time:"H:i" }}</p>
-    <p>Durum: {{ appointment.get_status_display }}</p>
+{% extends "base.html" %}
+{% block title %}Randevum{% endblock %}
+{% block content %}
+<section class="section">
+    <div class="container narrow">
+        <div class="panel-box">
+            <h1>Randevunuz</h1>
+            <div class="summary">
+                <p><strong>{{ appointment.service.name }}</strong> · {{ appointment.barber.name }}</p>
+                <p class="muted">{{ appointment.start|date:"d.m.Y" }} · saat {{ appointment.start|time:"H:i" }}</p>
+                <p><span class="badge badge--{{ appointment.status }}">{{ appointment.get_status_display }}</span></p>
+            </div>
 
-    {% if can_cancel %}
-        <form method="post">
-            {% csrf_token %}
-            <button type="submit">Randevuyu iptal et</button>
-        </form>
-    {% endif %}
+            {% if can_cancel %}
+            <form method="post" onsubmit="return confirm('Randevuyu iptal etmek istediğinize emin misiniz?')">
+                {% csrf_token %}
+                <button type="submit" class="btn btn--danger">Randevuyu iptal et</button>
+            </form>
+            {% endif %}
 
-    <p>Bu sayfanın adresini kaydedin, randevunuzu buradan iptal edebilirsiniz.</p>
-    <a href="{% url 'home' %}">Ana sayfa</a>
-</body>
-</html>
+            <p class="muted mt">Bu sayfanın adresini kaydedin, randevunuzu buradan görüp iptal edebilirsiniz.</p>
+            <a href="{% url 'home' %}" class="link">Ana sayfa</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

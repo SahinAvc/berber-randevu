@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import SiteSettings, Service, Barber, WorkingHours, DayOff
+from .models import SiteSettings, Service, Barber, WorkingHours, DayOff, Testimonial, Feedback
 
 
 class WorkingHoursInline(admin.TabularInline):
@@ -19,3 +19,11 @@ class BarberAdmin(admin.ModelAdmin):
 
 admin.site.register(SiteSettings)
 admin.site.register(Service)
+
+admin.site.register(Testimonial)
+
+
+@admin.register(Feedback)
+class FeedbackAdmin(admin.ModelAdmin):
+    list_display = ("message", "created_at", "is_read")
+    list_filter = ("is_read",)

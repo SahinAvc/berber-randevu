@@ -1,16 +1,17 @@
-<!DOCTYPE html>
-<html lang="tr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Giriş</title>
-</head>
-<body>
-    <h1>Giriş</h1>
-    <form method="post">
-        {% csrf_token %}
-        {{ form.as_p }}
-        <button type="submit">Giriş yap</button>
-    </form>
-</body>
-</html>
+{% extends "base.html" %}
+{% block title %}Giriş{% endblock %}
+{% block content %}
+<section class="section">
+    <div class="container narrow">
+        <div class="panel-box">
+            <h1>Giriş</h1>
+            <form method="post" class="form">
+                {% csrf_token %}
+                {{ form.as_p }}
+                <button type="submit" class="btn">Giriş yap</button>
+            </form>
+            <p class="muted mt">Hesabın yok mu? <a href="{% url 'register' %}" class="link">Kayıt ol</a></p>
+        </div>
+    </div>
+</section>
+{% endblock %}
