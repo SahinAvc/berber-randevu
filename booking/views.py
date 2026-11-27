@@ -96,10 +96,11 @@ def manage(request, token):
         appointment.status = Appointment.Status.CANCELLED
         appointment.save()
         return redirect("manage", token=token)
+    show_signup = not request.user.is_authenticated and appointment.customer is None
     return render(
         request,
         "booking/manage.html",
-        {"appointment": appointment, "can_cancel": can_cancel},
+        {"appointment": appointment, "can_cancel": can_cancel, "show_signup": show_signup},
     )
 
 def owner_required(view):

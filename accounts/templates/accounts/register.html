@@ -7,6 +7,7 @@
             <h1>Kayıt ol</h1>
             <form method="post" class="form">
                 {% csrf_token %}
+                <input type="hidden" name="randevu" value="{{ token }}">
                 {{ form.as_p }}
                 <button type="submit" class="btn">Kayıt ol</button>
             </form>

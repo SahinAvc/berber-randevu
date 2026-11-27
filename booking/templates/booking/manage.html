@@ -17,6 +17,13 @@
                 <button type="submit" class="btn btn--danger">Randevuyu iptal et</button>
             </form>
             {% endif %}
+            {% if show_signup %}
+            <div class="signup-box">
+                <strong>Randevunu kaybetme.</strong>
+                <p class="muted">Hesap oluştur, tüm randevularını tek yerden gör, bir dahaki sefere ad ve telefon yazma.</p>
+                <a href="{% url 'register' %}?randevu={{ appointment.token }}" class="btn btn--small">Hesap oluştur</a>
+            </div>
+            {% endif %}
 
             <p class="muted mt">Bu sayfanın adresini kaydedin, randevunuzu buradan görüp iptal edebilirsiniz.</p>
             <a href="{% url 'home' %}" class="link">Ana sayfa</a>
