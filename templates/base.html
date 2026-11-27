@@ -25,6 +25,7 @@
                 <a href="{% url 'home' %}#hizmetler">Hizmetler</a>
                 <a href="{% url 'slots' %}">Randevu al</a>
                 {% if user.is_authenticated %}
+                    <a href="{% url 'my_appointments' %}">Randevularım</a>
                     {% if user.role == "owner" %}<a href="{% url 'owner_panel' %}">Sahip paneli</a>{% endif %}
                     {% if user.barber_profile %}<a href="{% url 'panel' %}">Berber paneli</a>{% endif %}
                     <form method="post" action="{% url 'logout' %}" class="nav__form">

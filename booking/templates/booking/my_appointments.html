@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Randevularım{% endblock %}
+{% block content %}
+<section class="section">
+    <div class="container">
+        <h1 class="section__title">Randevularım</h1>
+
+        <div class="list">
+            {% for a in appointments %}
+            <a class="row" href="{% url 'manage' a.token %}">
+                <div class="row__main">
+                    <strong>{{ a.start|date:"d.m.Y H:i" }}</strong>
+                    <span>{{ a.service.name }} · {{ a.barber.name }}</span>
+                </div>
+                <span class="badge badge--{{ a.status }}">{{ a.get_status_display }}</span>
+            </a>
+            {% empty %}
+            <p class="muted">Henüz randevun yok. <a href="{% url 'slots' %}" class="link">İlk randevunu al</a></p>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

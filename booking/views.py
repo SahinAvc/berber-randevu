@@ -61,13 +61,7 @@ def book(request):
     except (ValueError, TypeError):
         raise Http404
 
-    initial = {}
-    if request.user.is_authenticated:
-        initial = {
-            "customer_name": request.user.get_full_name() or request.user.username,
-            "customer_phone": request.user.phone,
-        }
-    form = BookingForm(request.POST or None, initial=initial)
+    form = BookingForm(request.POST or None)
 
     if request.method == "POST" and form.is_valid():
         with transaction.atomic():
@@ -75,7 +69,6 @@ def book(request):
             free = get_available_slots(barber, service, timezone.localtime(start).date())
             if start in free:
                 appointment = Appointment.objects.create(
-                    customer=request.user if request.user.is_authenticated else None,
                     barber=barber,
                     service=service,
                     customer_name=form.cleaned_data["customer_name"],
@@ -201,3 +194,13 @@ def panel_action(request, pk, action):
         appointment.status = new_status
         appointment.save()
     return redirect("panel")
+
+
+@login_required
+def my_appointments(request):
+    appointments = (
+        Appointment.objects.filter(customer=request.user)
+        .select_related("barber", "service")
+        .order_by("-start")
+    )
+    return render(request, "booking/my_appointments.html", {"appointments": appointments})
