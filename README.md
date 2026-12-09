@@ -17,11 +17,18 @@ renk, logo ve metinler değiştirilerek farklı dükkanlara uyarlanabilir.
 ## Ekran görüntüleri
 
 ### Ana sayfa
+
+
 ![Ana sayfa - giriş](docs/anasayfa-1.png)
+
+
 ![Ana sayfa - hizmetler](docs/anasayfa-2.png)
+
+
 ![Ana sayfa - hakkımızda](docs/anasayfa-3.png)
 
 ### Randevu seçimi
+
 ![Randevu sayfası](docs/randevu.png)
 
 ## Teknolojiler
