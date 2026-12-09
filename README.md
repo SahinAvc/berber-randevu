@@ -41,3 +41,7 @@ Python, Django, SQLite / PostgreSQL, HTML, CSS, JavaScript
 - Çakışma kontrolü: yeni aralık [A,B), mevcut [C,D) çakışır <=> A < D ve B > C
 - Saat dilimi: veritabanında UTC, ekranda Europe/Istanbul
 - Gizli ayarlar `.env` dosyasından okunur
+
+## Lisans
+Bu proje portföy amaçlı yayınlanmıştır. Tüm hakları saklıdır.
+İzinsiz ticari kullanım, kopyalama ve dağıtım yasaktır.
