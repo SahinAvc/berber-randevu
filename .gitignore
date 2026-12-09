@@ -6,3 +6,6 @@ db.sqlite3.yedek
 .env
 media/
 staticfiles/
+NOTLAR.md
+admin.txt
+*.yedek
